@@ -1,0 +1,25 @@
+{
+  "name": "picksomeone",
+  "version": "1.0.0",
+  "description": "اختر شخص - لعبة جماعية تفاعلية عن بعد",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "multiplayer",
+    "game",
+    "socket.io",
+    "express"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}

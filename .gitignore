@@ -1,0 +1,4 @@
+node_modules/
+backup_glassmorphism/
+.system_generated/
+*.log

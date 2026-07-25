@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختر شخص | لعبة جماعية ممتعة عن بعد</title>
+  <meta name="description"
+    content="لعبة جماعية تفاعلية وممتعة للعب مع الأصدقاء عن بعد. اكتبوا الأسئلة، صوتوا سراً، واكتشفوا من الأكثر اختياراً!">
+
+  <!-- Google Fonts: Changa (Arabic Retro Gaming) & Silkscreen (English Pixel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;800&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- Retro CRT Scanline and Flicker Overlay -->
+  <div class="crt-overlay"></div>
+
+  <!-- Floating Glowing Orbs for background aesthetics -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app-container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="logo-emoji">👥</span>
+        <h1>اختر شخص</h1>
+      </div>
+      <div id="room-badge" class="room-badge hidden">
+        <span class="badge-label">غرفة:</span>
+        <span id="badge-code" class="badge-code">----</span>
+      </div>
+    </header>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast" class="toast hidden">
+      <div id="toast-message"></div>
+    </div>
+
+    <!-- MAIN SCREENS HOLDER -->
+    <main class="screens-container">
+
+      <!-- 1. HOME SCREEN -->
+      <section id="screen-home" class="game-screen active">
+        <div class="hero-section">
+          <p>ادخلوا أسمائكم، صوغوا الأسئلة بأنفسكم، وصوّتوا سراً على من تنطبق عليه الأوصاف. من سيكون الضحية الأكبر؟ 😂
+          </p>
+        </div>
+
+        <div class="card main-card">
+          <div class="input-group">
+            <label for="input-player-name">اسمك الكريم</label>
+            <input type="text" id="input-player-name" placeholder="أدخل اسمك هنا..." maxlength="15" autocomplete="off">
+          </div>
+
+          <div class="actions-divider">
+            <span>أو</span>
+          </div>
+
+          <div class="input-group">
+            <label for="input-room-code">كود الغرفة (للانضمام)</label>
+            <input type="text" id="input-room-code" placeholder="مثال: ABCD" maxlength="4" autocomplete="off"
+              class="uppercase-input">
+          </div>
+
+          <div class="button-group">
+            <button id="btn-create-room" class="btn btn-primary">
+              <span class="btn-icon">➕</span> إنشاء غرفة جديدة
+            </button>
+            <button id="btn-join-room" class="btn btn-secondary">
+              <span class="btn-icon">🚪</span> انضمام للغرفة
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LOBBY SCREEN -->
+      <section id="screen-lobby" class="game-screen">
+        <div class="lobby-header">
+          <h2>مجلس الانتظار 💬</h2>
+          <p>شارك الكود التالي مع أصدقائك لينضموا إليك:</p>
+
+          <div class="share-box">
+            <div id="lobby-code-display" class="lobby-code-display">----</div>
+            <button id="btn-copy-link" class="btn btn-sm btn-glass">
+              <span id="copy-text">نسخ الكود 📋</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>اللاعبون المتصلون (<span id="lobby-count">0</span>)</h3>
+          <ul id="lobby-players-list" class="players-list">
+            <!-- Dynamic list of players -->
+          </ul>
+
+          <!-- Host Game Settings -->
+          <div id="lobby-settings" class="lobby-settings hidden">
+            <label for="timer-range" class="settings-label">⏱️ مؤقت صياغة الأسئلة: <span id="timer-val"
+                class="text-glow">60 ثانية</span></label>
+            <input type="range" id="timer-range" min="30" max="90" step="5" value="60" class="slider">
+          </div>
+
+          <div class="screen-actions">
+            <div id="host-start-msg" class="waiting-msg hidden">في انتظار المضيف لبدء اللعبة... ⏳</div>
+            <button id="btn-start-game" class="btn btn-primary btn-block hidden">
+              🚀 ابدأ اللعبة الآن
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. QUESTION SUBMISSION SCREEN -->
+      <section id="screen-questions" class="game-screen">
+        <div class="screen-intro">
+          <h2>اكتب سؤالك ✍️</h2>
+          <p>اكتب تكملة للجملة أدناه. كل شخص سيصوت بناءً عليها!</p>
+        </div>
+
+        <!-- Timer progress indicator -->
+        <div class="timer-wrapper">
+          <div class="timer-info">
+            <span>⏱️ الوقت المتبقي:</span>
+            <span id="timer-seconds-text" class="text-glow">-- ثانية</span>
+          </div>
+          <div class="timer-progress-bg">
+            <div id="timer-progress-fill" class="timer-progress-fill" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="question-builder">
+            <div class="input-prefix-wrapper">
+              <span class="input-prefix">اختر شخص</span>
+              <input type="text" id="input-question" placeholder="مثال: دايماً يتأخر، ياكل وما يشبع..." maxlength="50"
+                autocomplete="off">
+            </div>
+          </div>
+
+          <button id="btn-submit-question" class="btn btn-primary btn-block">
+            ✅ إرسال سؤالي
+          </button>
+        </div>
+
+        <div class="card status-card">
+          <h3>حالة صياغة الأسئلة</h3>
+          <ul id="questions-players-status" class="players-status-list">
+            <!-- Dynamic list indicating who wrote their question -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. VOTING SCREEN -->
+      <section id="screen-voting" class="game-screen">
+        <div class="voting-header">
+          <div class="question-badge">السؤال <span id="current-q-num">1</span> من <span id="total-q-num">5</span></div>
+          <div id="voting-question-text" class="question-display-box">-----</div>
+        </div>
+
+        <div class="card">
+          <h3>اضغط على الاسم لتصوت له سراً:</h3>
+          <div id="voting-candidates" class="candidates-grid">
+            <!-- Dynamic voting buttons -->
+          </div>
+        </div>
+
+        <div class="card status-card">
+          <h3>حالة التصويت</h3>
+          <ul id="voting-players-status" class="players-status-list">
+            <!-- Dynamic vote status -->
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. RESULTS SCREEN -->
+      <section id="screen-results" class="game-screen">
+        <div class="results-header">
+          <div class="question-badge">النتائج 📊</div>
+          <div id="results-question-text" class="question-display-box">-----</div>
+        </div>
+
+        <div class="card">
+          <h3>ترتيب اللاعبين من الأكثر إلى الأقل تصويتاً:</h3>
+          <div id="results-list" class="results-container">
+            <!-- Dynamic animated results -->
+          </div>
+
+          <div class="screen-actions">
+            <div id="host-next-msg" class="waiting-msg hidden">بانتظار المضيف للانتقال للسؤال التالي... ⏳</div>
+            <button id="btn-next-question" class="btn btn-primary btn-block hidden">
+              السؤال التالي ➡️
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. GAME OVER SCREEN -->
+      <section id="screen-gameover" class="game-screen">
+        <div class="gameover-header">
+          <span class="crown-emoji animate-bounce">👑</span>
+          <h2>انتهت اللعبة! 🎉</h2>
+          <p>إليكم الترتيب النهائي التراكمي لجميع الجولات:</p>
+        </div>
+
+        <div class="card">
+          <div id="final-leaderboard-list" class="leaderboard-container">
+            <!-- Dynamic final leaderboard -->
+          </div>
+
+          <div class="screen-actions">
+            <button id="btn-restart-game" class="btn btn-primary btn-block hidden">
+              🔄 اللعب مجدداً بنفس الغرفة
+            </button>
+            <a href="/" class="btn btn-secondary btn-block text-center">
+              🏠 العودة للقائمة الرئيسية
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Host Floating Skip Button with Safety Cover -->
+    <div id="host-skip-container" class="host-skip-container hidden">
+      <div class="safety-wrapper" id="safety-wrapper">
+        <div class="safety-cover" id="safety-cover">
+          <span class="cover-stripe">⚠️ غطاء التخطي (افتح) ⚠️</span>
+        </div>
+        <button id="btn-skip-stage" class="btn-emergency">
+          🚨 تخطي المرحلة (SKIP)
+        </button>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+      <p>لعبة "اختر شخص" - Made by SPX 🎭</p>
+    </footer>
+
+  </div>
+
+  <!-- Socket.io library -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Client Javascript -->
+  <script src="client.js"></script>
+</body>
+
+</html>
